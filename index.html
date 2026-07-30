@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HP REDCOS - Baseline Data Survey</title>
+  <style>
+    :root {
+      --primary-color: #1a5f7a;
+      --secondary-color: #002b5b;
+      --accent-color: #57c5b6;
+      --bg-color: #f8f9fa;
+      --card-bg: #ffffff;
+      --text-color: #333333;
+      --border-color: #cccccc;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 20px; }
+    
+    .container { max-width: 900px; margin: 0 auto; }
+    header { text-align: center; background: var(--primary-color); color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+    header h1 { margin: 0 0 5px 0; font-size: 24px; }
+    header h2 { margin: 0; font-size: 16px; font-weight: 400; opacity: 0.9; }
+
+    /* Counter Dashboard */
+    .dashboard { display: flex; justify-content: space-between; align-items: center; background: var(--secondary-color); color: white; padding: 15px 20px; border-radius: 8px; margin-bottom: 20px; }
+    .stat-box { font-size: 18px; font-weight: bold; }
+    .stat-box span { color: var(--accent-color); font-size: 24px; }
+    .dash-btns button { padding: 8px 15px; margin-left: 10px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+    .btn-export { background: #28a745; color: white; }
+    .btn-view { background: var(--accent-color); color: #000; }
+
+    /* Form Styles */
+    form { background: var(--card-bg); padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .section-title { background: var(--primary-color); color: white; padding: 8px 12px; font-size: 16px; margin: 25px 0 15px 0; border-radius: 4px; }
+    
+    .form-group { margin-bottom: 15px; }
+    label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 14px; }
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 14px;
+    }
+    textarea { resize: vertical; min-height: 80px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
+
+    /* Checkbox list */
+    .checkbox-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+    .checkbox-item { display: flex; align-items: center; background: #f1f3f5; padding: 8px; border-radius: 4px; font-size: 13px; }
+    .checkbox-item input { margin-right: 8px; }
+
+    .submit-btn { width: 100%; background: #28a745; color: white; font-size: 18px; font-weight: bold; border: none; padding: 12px; border-radius: 4px; cursor: pointer; margin-top: 20px; }
+    .submit-btn:hover { background: #218838; }
+
+    /* Submissions Modal / Table */
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; }
+    .modal-content { background: white; width: 90%; max-width: 1000px; height: 80vh; padding: 20px; border-radius: 8px; overflow-y: auto; position: relative; }
+    .close-btn { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; font-weight: bold; }
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 12px; }
+    th { background: var(--primary-color); color: white; }
+
+    @media (max-width: 600px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .dashboard { flex-direction: column; gap: 10px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>HP. REDCOS, Shimla</h1>
+    <h2>Pre-School Education Baseline Data Collection Checklist<br>(Mandi Municipal Corporation, Himachal Pradesh)</h2>
+  </header>
+
+  <div class="dashboard">
+    <div class="stat-box">Total Forms Submitted: <span id="formCount">0</span></div>
+    <div class="dash-btns">
+      <button class="btn-view" onclick="openModal()">View Submissions</button>
+      <button class="btn-export" onclick="exportToCSV()">Export to CSV/Excel</button>
+    </div>
+  </div>
+
+  <form id="surveyForm">
+
+    <div class="section-title">A. General Information</div>
+    <div class="grid-3">
+      <div class="form-group"><label>Ward No.</label><input type="text" name="ward_no" required></div>
+      <div class="form-group"><label>Ward Name</label><input type="text" name="ward_name" required></div>
+      <div class="form-group"><label>Slum/Locality Name</label><input type="text" name="locality" required></div>
+    </div>
+    <div class="grid-3">
+      <div class="form-group"><label>Date of Survey</label><input type="date" name="survey_date" required></div>
+      <div class="form-group"><label>Enumerator Name</label><input type="text" name="enumerator_name" required></div>
+      <div class="form-group"><label>GPS Coordinates</label><input type="text" name="gps" placeholder="Lat, Long"></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Photographs Taken?</label>
+        <select name="photographs"><option>Yes</option><option>No</option></select>
+      </div>
+      <div class="form-group">
+        <label>Type of Area</label>
+        <select name="area_type">
+          <option>Slum</option>
+          <option>Urban Poor</option>
+          <option>Migrant Settlement</option>
+          <option>General</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-title">B. Household Information</div>
+    <div class="grid-3">
+      <div class="form-group"><label>Parent/Guardian Name</label><input type="text" name="parent_name" required></div>
+      <div class="form-group"><label>Mobile Number</label><input type="text" name="mobile" required></div>
+      <div class="form-group"><label>Address</label><input type="text" name="address"></div>
+    </div>
+    <div class="grid-3">
+      <div class="form-group"><label>Family Size</label><input type="number" name="family_size"></div>
+      <div class="form-group"><label>Children (0–6 yrs)</label><input type="number" name="children_0_6"></div>
+      <div class="form-group"><label>Children (3–6 yrs)</label><input type="number" name="children_3_6"></div>
+    </div>
+    <div class="grid-3">
+      <div class="form-group"><label>Monthly Income</label><input type="text" name="income"></div>
+      <div class="form-group"><label>Parents Occupation</label><input type="text" name="occupation"></div>
+      <div class="form-group">
+        <label>Type of Family</label>
+        <select name="family_type"><option>Nuclear</option><option>Joint</option></select>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Migration Status</label>
+        <select name="migration_status"><option>Permanent</option><option>Seasonal Migrant</option></select>
+      </div>
+      <div class="form-group">
+        <label>BPL/Antyodaya Card Holder</label>
+        <select name="bpl_card"><option>Yes</option><option>No</option></select>
+      </div>
+    </div>
+
+    <div class="section-title">C. Child Profile</div>
+    <div class="grid-3">
+      <div class="form-group"><label>Child Name</label><input type="text" name="child_name" required></div>
+      <div class="form-group"><label>Age</label><input type="text" name="child_age" required></div>
+      <div class="form-group">
+        <label>Gender</label>
+        <select name="gender"><option>Male</option><option>Female</option><option>Other</option></select>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="form-group">
+        <label>Birth Certificate Available</label>
+        <select name="birth_cert"><option>Yes</option><option>No</option></select>
+      </div>
+      <div class="form-group">
+        <label>Aadhaar Available</label>
+        <select name="aadhaar"><option>Yes</option><option>No</option></select>
+      </div>
+      <div class="form-group"><label>Disability (if any)</label><input type="text" name="disability" placeholder="None"></div>
+    </div>
+
+    <div class="section-title">D. Access to ECCE</div>
+    <div class="checkbox-group">
+      <label class="checkbox-item"><input type="checkbox" name="ecce" value="Enrolled in Anganwadi"> Child enrolled in Anganwadi</label>
+      <label class="checkbox-item"><input type="checkbox" name="ecce" value="Enrolled in Pre-school"> Child enrolled in Pre-school</label>
+      <label class="checkbox-item"><input type="checkbox" name="ecce" value="Not enrolled"> Child not enrolled</label>
+      <label class="checkbox-item"><input type="checkbox" name="ecce" value="Regular Attendance"> Regular Attendance</label>
+      <label class="checkbox-item"><input type="checkbox" name="ecce" value="Dropout/Irregular"> Dropout / Irregular</label>
+    </div>
+    <div class="grid-2" style="margin-top: 15px;">
+      <div class="form-group"><label>Distance to Anganwadi</label><input type="text" name="dist_anganwadi"></div>
+      <div class="form-group"><label>Distance to Pre-school</label><input type="text" name="dist_preschool"></div>
+    </div>
+    <div class="form-group"><label>Reasons for non-enrolment (if any)</label><input type="text" name="non_enrollment_reason"></div>
+
+    <div class="section-title">E. Anganwadi Centre Assessment</div>
+    <strong>Infrastructure:</strong>
+    <div class="checkbox-group">
+      <label class="checkbox-item"><input type="checkbox" name="infra" value="Good Building"> Building Good Condition</label>
+      <label class="checkbox-item"><input type="checkbox" name="infra" value="Own Building"> Own Building</label>
+      <label class="checkbox-item"><input type="checkbox" name="infra" value="Safe Water"> Safe Drinking Water</label>
+      <label class="checkbox-item"><input type="checkbox" name="infra" value="Functional Toilet"> Functional Toilet</label>
+      <label class="checkbox-item"><input type="checkbox" name="infra" value="Electricity"> Electricity</label>
+      <label class="checkbox-item"><input type="checkbox" name="infra" value="Play Area"> Play Area</label>
+    </div>
+    <strong style="display:block; margin-top:10px;">Learning Environment & Activities:</strong>
+    <div class="checkbox-group">
+      <label class="checkbox-item"><input type="checkbox" name="learning_env" value="Toys"> Toys Available</label>
+      <label class="checkbox-item"><input type="checkbox" name="learning_env" value="Story Books"> Story Books</label>
+      <label class="checkbox-item"><input type="checkbox" name="learning_env" value="Flash Cards"> Flash Cards</label>
+      <label class="checkbox-item"><input type="checkbox" name="learning_env" value="Rhymes/Play"> Rhymes & Storytelling</label>
+    </div>
+
+    <div class="section-title">F. Foundational Learning Readiness</div>
+    <div class="checkbox-group">
+      <label class="checkbox-item"><input type="checkbox" name="readiness" value="Recognize colours"> Recognize colours</label>
+      <label class="checkbox-item"><input type="checkbox" name="readiness" value="Identify objects"> Identify common objects</label>
+      <label class="checkbox-item"><input type="checkbox" name="readiness" value="Speak sentences"> Speak simple sentences</label>
+      <label class="checkbox-item"><input type="checkbox" name="readiness" value="Count 1-10"> Count 1–10</label>
+      <label class="checkbox-item"><input type="checkbox" name="readiness" value="Hold pencil"> Hold pencil correctly</label>
+      <label class="checkbox-item"><input type="checkbox" name="readiness" value="Wash hands"> Wash hands independently</label>
+    </div>
+
+    <div class="section-title">G. Nutrition & Health</div>
+    <div class="checkbox-group">
+      <label class="checkbox-item"><input type="checkbox" name="health" value="Growth Monitoring"> Growth Monitoring Done</label>
+      <label class="checkbox-item"><input type="checkbox" name="health" value="Hot Meal"> Hot Cooked Meal Received</label>
+      <label class="checkbox-item"><input type="checkbox" name="health" value="Deworming"> Deworming Completed</label>
+      <label class="checkbox-item"><input type="checkbox" name="health" value="SAM"> Severe Acute Malnutrition (SAM)</label>
+      <label class="checkbox-item"><input type="checkbox" name="health" value="MAM"> Moderate Acute Malnutrition (MAM)</label>
+    </div>
+
+    <div class="section-title">K & L. Challenges & Priority Interventions</div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Major Challenges</label>
+        <textarea name="challenges" placeholder="e.g., Poverty, Migration, Lack of Awareness..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Priority Interventions Required</label>
+        <textarea name="interventions" placeholder="e.g., School Enrolment, Nutrition Support..."></textarea>
+      </div>
+    </div>
+
+    <div class="section-title">M. Field Observations & Recommendations</div>
+    <div class="form-group">
+      <label>Enumerator Recommendations & Observations</label>
+      <textarea name="observations"></textarea>
+    </div>
+
+    <button type="submit" class="submit-btn">Submit Survey Form</button>
+  </form>
+</div>
+
+<div class="modal" id="dataModal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeModal()">&times;</span>
+    <h3>Submitted Survey Records</h3>
+    <table id="dataTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Ward</th>
+          <th>Parent Name</th>
+          <th>Child Name</th>
+          <th>Age</th>
+          <th>Date</th>
+          <th>Enumerator</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  // On Page Load
+  document.addEventListener("DOMContentLoaded", () => {
+    updateCount();
+  });
+
+  // Handle Form Submission
+  const form = document.getElementById("surveyForm");
+  form.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(form);
+    const dataObj = {};
+
+    // Process regular fields & checkboxes
+    formData.forEach((value, key) => {
+      if (dataObj[key]) {
+        if (!Array.isArray(dataObj[key])) {
+          dataObj[key] = [dataObj[key]];
+        }
+        dataObj[key].push(value);
+      } else {
+        dataObj[key] = value;
+      }
+    });
+
+    // Save to LocalStorage
+    let submissions = JSON.parse(localStorage.getItem("hp_survey_data")) || [];
+    submissions.push(dataObj);
+    localStorage.setItem("hp_survey_data", JSON.stringify(submissions));
+
+    alert("Survey Submitted Successfully!");
+    form.reset();
+    updateCount();
+  });
+
+  // Update Record Counter
+  function updateCount() {
+    let submissions = JSON.parse(localStorage.getItem("hp_survey_data")) || [];
+    document.getElementById("formCount").innerText = submissions.length;
+  }
+
+  // Modal Controls
+  function openModal() {
+    const modal = document.getElementById("dataModal");
+    const tbody = document.querySelector("#dataTable tbody");
+    tbody.innerHTML = "";
+
+    let submissions = JSON.parse(localStorage.getItem("hp_survey_data")) || [];
+    
+    submissions.forEach((item, index) => {
+      let row = `<tr>
+        <td>${index + 1}</td>
+        <td>${item.ward_no || ''}</td>
+        <td>${item.parent_name || ''}</td>
+        <td>${item.child_name || ''}</td>
+        <td>${item.child_age || ''}</td>
+        <td>${item.survey_date || ''}</td>
+        <td>${item.enumerator_name || ''}</td>
+      </tr>`;
+      tbody.innerHTML += row;
+    });
+
+    modal.style.display = "flex";
+  }
+
+  function closeModal() {
+    document.getElementById("dataModal").style.display = "none";
+  }
+
+  // Export Data to CSV
+  function exportToCSV() {
+    let submissions = JSON.parse(localStorage.getItem("hp_survey_data")) || [];
+    if (submissions.length === 0) {
+      alert("No data available to export!");
+      return;
+    }
+
+    let headers = Object.keys(submissions[0]).join(",");
+    let rows = submissions.map(row => 
+      Object.values(row).map(value => `"${Array.isArray(value) ? value.join("; ") : value}"`).join(",")
+    );
+
+    let csvContent = "data:text/csv;charset=utf-8," + headers + "\n" + rows.join("\n");
+    let encodedUri = encodeURI(csvContent);
+    let link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "HP_Baseline_Survey_Data.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+</script>
+
+</body>
+</html>
