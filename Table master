@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TABLE MASTER</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: #1e1e1e;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 500px;
+            padding: 25px;
+            border: 1px solid #333;
+        }
+
+        h1 {
+            text-align: center;
+            color: #ff9800;
+            margin-bottom: 5px;
+            font-size: 26px;
+        }
+
+        .credits {
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .active {
+            display: block;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #ccc;
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #444;
+            background: #2a2a2a;
+            color: white;
+            font-size: 16px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            background: #ff9800;
+            color: #121212;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: #e68a00;
+        }
+
+        .btn-pause {
+            background: #555;
+            color: white;
+            margin-top: 15px;
+        }
+
+        .btn-pause:hover {
+            background: #666;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background: #2a2a2a;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .question-box {
+            font-size: 22px;
+            text-align: center;
+            margin: 15px 0;
+            color: #4caf50;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background: #333;
+            border: 1px solid #555;
+            color: white;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .option-btn:hover {
+            background: #444;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: bold;
+            min-height: 40px;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            width: 80%;
+            max-width: 300px;
+        }
+
+        .results-box {
+            background: #2a2a2a;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .results-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #444;
+            padding-bottom: 5px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>⚔️ TABLE MASTER ⚔️</h1>
+    <div class="credits">Made by Akshat Rathour</div>
+
+    <div id="setup-screen" class="screen active">
+        <div class="input-group">
+            <label for="player-name">Warrior Name:</label>
+            <input type="text" id="player-name" placeholder="Recruit">
+        </div>
+
+        <div class="input-group">
+            <label for="table-num">Master Table Number:</label>
+            <input type="number" id="table-num" value="5" min="1">
+        </div>
+
+        <div class="input-group">
+            <label for="difficulty">Difficulty Level:</label>
+            <select id="difficulty" style="width:100%; padding:10px; border-radius:6px; background:#2a2a2a; color:white; border:1px solid #444;">
+                <option value="1">🟢 Easy (15s | 3 Lives)</option>
+                <option value="2" selected>🟡 Medium (10s | 3 Lives)</option>
+                <option value="3">🔴 Hard (5s | 2 Lives)</option>
+            </select>
+        </div>
+
+        <button class="btn" onclick="startGame()">DEPLOY TO BATTLE 🚀</button>
+    </div>
+
+    <div id="game-screen" class="screen">
+        <div class="stats-bar">
+            <div>Round: <span id="round-disp">1</span>/10</div>
+            <div>Q: <span id="q-disp">1</span>/5</div>
+            <div>Lives: <span id="lives-disp">❤️ ❤️ ❤️</span></div>
+        </div>
+
+        <div class="stats-bar">
+            <div>XP: <span id="xp-disp">0</span></div>
+            <div>Streak: ⚡<span id="streak-disp">0</span></div>
+            <div>Time: ⏳<span id="timer-disp">10</span>s</div>
+        </div>
+
+        <div class="question-box" id="question-text">
+            What is 5 x 1?
+        </div>
+
+        <div class="options-grid" id="options-container">
+            </div>
+
+        <div class="feedback" id="feedback-msg"></div>
+
+        <button class="btn btn-pause" onclick="togglePause()">⏸️ Pause Game</button>
+    </div>
+
+    <div id="round-complete-screen" class="screen" style="text-align: center;">
+        <h2 style="color:#4caf50; margin-bottom:15px;">✅ ROUND COMPLETED!</h2>
+        <p style="font-size: 18px; margin-bottom: 20px;">Current Total XP: <b id="round-xp-disp">0</b></p>
+        <button class="btn" onclick="nextRound()">Next Round 🚀</button>
+    </div>
+
+    <div id="results-screen" class="screen">
+        <h2 style="text-align: center; color: #ff9800; margin-bottom: 15px;">🏆 FINAL RESULTS 🏆</h2>
+        
+        <div class="results-box">
+            <div class="results-row"><span>Warrior</span><span id="res-name">Recruit</span></div>
+            <div class="results-row"><span>Mode</span><span id="res-mode">Medium</span></div>
+            <div class="results-row"><span>Table</span><span id="res-table">Table of 5</span></div>
+            <div class="results-row"><span>Final Score</span><span id="res-xp">0 XP</span></div>
+            <div class="results-row"><span>Rank</span><span id="res-rank" style="font-weight:bold; color:#ff9800;">🥉 BRONZE</span></div>
+        </div>
+
+        <button class="btn" onclick="resetToHome()">Play Again 🔄</button>
+    </div>
+</div>
+
+<div id="pause-modal" class="modal hidden">
+    <div class="modal-content">
+        <h2>⏸️ PAUSE MENU</h2>
+        <br>
+        <button class="btn" onclick="togglePause()">▶️ Resume</button>
+        <button class="btn" style="background:#f44336; color:white;" onclick="quitGame()">Quit Game</button>
+    </div>
+</div>
+
+<script>
+    // Game Configuration & State
+    let config = {
+        playerName: "Recruit",
+        tableNum: 5,
+        difficulty: {},
+        totalRounds: 10,
+        questionsPerRound: 5
+    };
+
+    let stats = {
+        totalXp: 0,
+        lives: 3,
+        streak: 0,
+        currentRound: 1,
+        currentQuestion: 1
+    };
+
+    let currentCorrectAnswer = 0;
+    let timerInterval = null;
+    let timeLeft = 0;
+    let isPaused = false;
+
+    const diffSettings = {
+        "1": { name: "Easy", timeLimit: 15, lives: 3, maxMult: 10 },
+        "2": { name: "Medium", timeLimit: 10, lives: 3, maxMult: 12 },
+        "3": { name: "Hard", timeLimit: 5, lives: 2, maxMult: 15 }
+    };
+
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function startGame() {
+        const nameInput = document.getElementById('player-name').value.trim();
+        config.playerName = nameInput !== "" ? nameInput : "Recruit";
+        
+        const tableInput = parseInt(document.getElementById('table-num').value);
+        config.tableNum = isNaN(tableInput) || tableInput < 1 ? 5 : tableInput;
+
+        const diffChoice = document.getElementById('difficulty').value;
+        config.difficulty = diffSettings[diffChoice];
+
+        // Reset Stats
+        stats.totalXp = 0;
+        stats.lives = config.difficulty.lives;
+        stats.streak = 0;
+        stats.currentRound = 1;
+        stats.currentQuestion = 1;
+
+        startQuestion();
+        showScreen('game-screen');
+    }
+
+    function updateStatsDisplay() {
+        document.getElementById('round-disp').innerText = stats.currentRound;
+        document.getElementById('q-disp').innerText = stats.currentQuestion;
+        document.getElementById('lives-disp').innerText = "❤️ ".repeat(Math.max(0, stats.lives));
+        document.getElementById('xp-disp').innerText = stats.totalXp;
+        document.getElementById('streak-disp').innerText = stats.streak;
+    }
+
+    function startQuestion() {
+        if (stats.lives <= 0) {
+            endGame();
+            return;
+        }
+
+        updateStatsDisplay();
+        document.getElementById('feedback-msg').innerText = "";
+
+        const multiplier = Math.floor(Math.random() * config.difficulty.maxMult) + 1;
+        currentCorrectAnswer = config.tableNum * multiplier;
+
+        document.getElementById('question-text').innerText = `What is ${config.tableNum} x ${multiplier}?`;
+
+        // Generate Options
+        let wrongOptions = new Set();
+        while (wrongOptions.size < 3) {
+            let offset = Math.floor(Math.random() * 31) - 15;
+            let wrongAns = currentCorrectAnswer + offset;
+            if (wrongAns !== currentCorrectAnswer && wrongAns > 0) {
+                wrongOptions.add(wrongAns);
+            }
+        }
+
+        let options = Array.from(wrongOptions);
+        options.push(currentCorrectAnswer);
+        options.sort(() => Math.random() - 0.5);
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = "";
+
+        const labels = ['A', 'B', 'C', 'D'];
+        options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = `(${labels[index]}) ${opt}`;
+            btn.onclick = () => handleAnswer(opt);
+            container.appendChild(btn);
+        });
+
+        startTimer();
+    }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        timeLeft = config.difficulty.timeLimit;
+        document.getElementById('timer-disp').innerText = timeLeft;
+
+        timerInterval = setInterval(() => {
+            if (!isPaused) {
+                timeLeft--;
+                document.getElementById('timer-disp').innerText = timeLeft;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeout();
+                }
+            }
+        }, 1000);
+    }
+
+    function handleTimeout() {
+        disableOptions();
+        stats.totalXp -= 5;
+        stats.lives -= 1;
+        stats.streak = 0;
+        
+        showFeedback("⏰ TIME OUT! (-5 XP)", "#f44336");
+        updateStatsDisplay();
+
+        setTimeout(nextStep, 1500);
+    }
+
+    function handleAnswer(selectedVal) {
+        clearInterval(timerInterval);
+        disableOptions();
+
+        if (selectedVal === currentCorrectAnswer) {
+            stats.streak += 1;
+            let bonusXp = 0;
+            
+            if (stats.streak >= 3) {
+                bonusXp = Math.floor(stats.streak / 3) * 5;
+            }
+
+            let gainedXp = 10 + bonusXp;
+            stats.totalXp += gainedXp;
+
+            let msg = `🎯 DIRECT HIT! (+${gainedXp} XP)`;
+            if (bonusXp > 0) msg += ` 🔥 COMBO x${stats.streak}!`;
+            
+            showFeedback(msg, "#4caf50");
+        } else {
+            stats.streak = 0;
+            stats.lives -= 1;
+            stats.totalXp -= 5;
+            showFeedback(`💥 MISSED! Correct was ${currentCorrectAnswer}. (-5 XP)`, "#f44336");
+        }
+
+        updateStatsDisplay();
+        setTimeout(nextStep, 1500);
+    }
+
+    function disableOptions() {
+        const btns = document.querySelectorAll('.option-btn');
+        btns.forEach(b => b.disabled = true);
+    }
+
+    function showFeedback(text, color) {
+        const fb = document.getElementById('feedback-msg');
+        fb.innerText = text;
+        fb.style.color = color;
+    }
+
+    function nextStep() {
+        if (stats.lives <= 0) {
+            endGame();
+            return;
+        }
+
+        if (stats.currentQuestion < config.questionsPerRound) {
+            stats.currentQuestion++;
+            startQuestion();
+        } else {
+            // Round finished
+            if (stats.currentRound < config.totalRounds) {
+                document.getElementById('round-xp-disp').innerText = stats.totalXp;
+                showScreen('round-complete-screen');
+            } else {
+                endGame();
+            }
+        }
+    }
+
+    function nextRound() {
+        stats.currentRound++;
+        stats.currentQuestion = 1;
+        showScreen('game-screen');
+        startQuestion();
+    }
+
+    function togglePause() {
+        isPaused = !isPaused;
+        const modal = document.getElementById('pause-modal');
+        if (isPaused) {
+            modal.classList.remove('hidden');
+        } else {
+            modal.classList.add('hidden');
+        }
+    }
+
+    function quitGame() {
+        isPaused = false;
+        clearInterval(timerInterval);
+        document.getElementById('pause-modal').classList.add('hidden');
+        resetToHome();
+    }
+
+    function endGame() {
+        clearInterval(timerInterval);
+        
+        let rank = "🥉 BRONZE";
+        if (stats.totalXp >= 250) rank = "👑 TABLE MASTER";
+        else if (stats.totalXp >= 180) rank = "💎 DIAMOND";
+        else if (stats.totalXp >= 120) rank = "🥇 GOLD";
+        else if (stats.totalXp >= 60) rank = "🥈 SILVER";
+
+        document.getElementById('res-name').innerText = config.playerName;
+        document.getElementById('res-mode').innerText = config.difficulty.name;
+        document.getElementById('res-table').innerText = `Table of ${config.tableNum}`;
+        document.getElementById('res-xp').innerText = `${stats.totalXp} XP`;
+        document.getElementById('res-rank').innerText = rank;
+
+        showScreen('results-screen');
+    }
+
+    function resetToHome() {
+        showScreen('setup-screen');
+    }
+</script>
+</body>
+</html>
